@@ -95,13 +95,15 @@ docker compose -f infra/compose/docker-compose.yml up -d
 
 | 항목 | 값 |
 | --- | --- |
-| 기기 | 노트북 (CPU: 작성 필요), RAM 16GB |
-| OS | Windows + WSL2 (메모리 10GB 할당), Docker Desktop |
+| 기기 | 노트북, Intel Core i5-1340P (12코어 / 16스레드), RAM 16GB |
+| OS | Windows + WSL2 (메모리 10GB, 프로세서 8개 할당), Docker Desktop |
 | JDK | Eclipse Temurin 25 |
 | Spring Boot | 4.2.0 |
 | Gradle | 9.9.3 |
 | Kafka | 작성 필요 |
 | TimescaleDB | 작성 필요 |
+| k6 | 2.4.0 |
+| kind / kubectl | 0.33.0 / 1.37.3 |
 
 ## 문서
 
