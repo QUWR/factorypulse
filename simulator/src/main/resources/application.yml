@@ -1,0 +1,6 @@
+# simulator/src/main/resources/application.yml
+spring:
+  application:
+    name: simulator
+server:
+  port: 8081

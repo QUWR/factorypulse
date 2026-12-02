@@ -1,0 +1,6 @@
+# ingest/src/main/resources/application.yml
+spring:
+  application:
+    name: ingest
+server:
+  port: 8082
