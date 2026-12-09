@@ -100,8 +100,8 @@ docker compose -f infra/compose/docker-compose.yml up -d
 | JDK | Eclipse Temurin 25 |
 | Spring Boot | 4.2.0 |
 | Gradle | 9.9.3 |
-| Kafka | 작성 필요 |
-| TimescaleDB | 작성 필요 |
+| Kafka | 4.4.0 (apache/kafka 이미지, KRaft 단일 노드) |
+| TimescaleDB | 2.32.2 (PostgreSQL 17.12) |
 | k6 | 2.4.0 |
 | kind / kubectl | 0.33.0 / 1.37.3 |
 
