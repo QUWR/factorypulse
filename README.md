@@ -109,3 +109,5 @@ docker compose -f infra/compose/docker-compose.yml up -d
 
 - [`docs/adr`](docs/adr): 기술 선택 기록 (문제 / 대안 / 결정 / 포기한 것 / 검증 결과)
 - [`docs/experiments`](docs/experiments): 실험 조건과 결과
+- [`docs/git-convention.md`](docs/git-convention.md): 브랜치·커밋·PR 규칙
+- [`docs/progress.md`](docs/progress.md): 주차별 진행 상황
