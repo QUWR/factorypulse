@@ -86,7 +86,7 @@ main ──●──────────────●───────
 | 항목 | 규칙 |
 | --- | --- |
 | 제목 | 커밋 메시지 제목 규칙과 같다. Squash 머지 시 이 제목이 `main`의 커밋 메시지가 된다 |
-| 본문 | `.github/pull_request_template.md` 양식을 채운다 (무엇을 / 왜 / 확인 방법 / 결과) |
+| 본문 | `.github/pull_request_template.md` 양식을 채운다 (구현 내용 / 구현 이유 / 체크 목록) |
 | 머지 전 | `./gradlew build`가 통과하는지 확인한다 |
 | 머지 방식 | **Squash and merge** → 머지 후 **Delete branch** |
 | 크기 | 진행 보드 작업 하나 정도. 너무 커지면 나눈다 |
