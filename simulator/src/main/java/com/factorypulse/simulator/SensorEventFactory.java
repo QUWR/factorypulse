@@ -1,0 +1,30 @@
+package com.factorypulse.simulator;
+
+import com.factorypulse.common.EquipmentStatus;
+import com.factorypulse.common.SensorEvent;
+import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+@Component
+public class SensorEventFactory {
+
+    private static final String[] PROCESSES = {"PRESS", "WELD", "PAINT", "ASSEMBLY"};
+
+    public SensorEvent create(int index, long seq) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        return new SensorEvent(
+                UUID.randomUUID(),
+                "EQ-%04d".formatted(index + 1),
+                "LINE-%02d".formatted(index / 100 + 1),
+                PROCESSES[index % PROCESSES.length],
+                seq,
+                Instant.now(),
+                70 + random.nextDouble(-2, 2),
+                0.3 + random.nextDouble(-0.05, 0.05),
+                12 + random.nextDouble(-1, 1),
+                random.nextInt(100) == 0 ? EquipmentStatus.STOPPED : EquipmentStatus.RUNNING);
+    }
+}
