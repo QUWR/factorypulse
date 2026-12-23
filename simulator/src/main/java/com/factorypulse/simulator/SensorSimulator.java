@@ -6,6 +6,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -48,8 +49,12 @@ public class SensorSimulator {
     }
 
     private void send(SensorEvent event) {
-        kafka.send(SimulatorConfig.SENSOR_EVENTS, event.equipmentId(), json.write(event))
-                .whenComplete((result, ex) -> count(ex));
+        try {
+            kafka.send(SimulatorConfig.SENSOR_EVENTS, event.equipmentId(), json.write(event))
+                    .whenComplete((result, ex) -> count(ex));
+        } catch (KafkaException ex) {
+            count(ex);
+        }
     }
 
     private void count(Throwable ex) {
