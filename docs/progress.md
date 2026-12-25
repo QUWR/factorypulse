@@ -19,8 +19,8 @@
 | --- | --- | --- |
 | 1 | Compose 기동, Kafka CLI 실습 (키 파티셔닝, 컨슈머 그룹, LAG) | ✅ 12/9 |
 | 2 | common 이벤트 양식(`SensorEvent`, `EquipmentStatus`, `EventJson`, `InvalidEventException`) + 시뮬레이터 기본 | ✅ common 12/22, 시뮬레이터 12/23 |
-| 3 | Flyway `V1__sensor_event.sql`, ingest 컨슈머 v0 (`JdbcTemplate`로 한 건씩 INSERT) | 🔄 테이블 ✅ 12/25, 컨슈머 ⏳ 다음 |
-| 4 | 끝까지 흐르는지 확인, ingest 2대로 리밸런싱 관찰 | |
+| 3 | Flyway `V1__sensor_event.sql`, ingest 컨슈머 v0 (`JdbcTemplate`로 한 건씩 INSERT) | ✅ 12/25 |
+| 4 | 끝까지 흐르는지 확인, ingest 2대로 리밸런싱 관찰 | 🔄 흐름 확인 ✅ 12/25 (28,100건 일치), 리밸런싱 ⏳ 다음 |
 | 5 | 시뮬레이터 장애 모드(중복·지연), `docker stats` 메모리 실측 | |
 | 6 | 밀린 일, 기록 정리 | |
 
@@ -28,13 +28,10 @@
 
 - `common`: 이벤트 양식과 JSON 변환 완료, `EventJsonTest` 3개 통과 (PR #1)
 - `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송, 테스트 통과 (PR #2)
-- `ingest`: DB 연결과 `V1__sensor_event.sql`(하이퍼테이블) 적용. 컨슈머는 아직 없음
+- `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장, 테스트 3개 통과. 중복 처리와 DLT는 2주 차
 - `infra/compose/docker-compose.yml`: Kafka 4.4.0, TimescaleDB 2.32.2
 
 ## 다음 작업
 
-브랜치 `feat/ingest-consumer`에서 수집 컨슈머를 만든다.
-
-1. A: DB 연결, `V1__sensor_event.sql` 적용 (✅ 12/25)
-2. B: `sensor-events`를 읽어 한 건씩 INSERT (그룹 `ingest`, 동시 처리 3)
-3. C: 테스트와 정리 후 PR
+1. 4일차: ingest를 2대로 늘려 리밸런싱 관찰 (코드 변경 없음)
+2. 5일차: 시뮬레이터 장애 모드(중복·지연), `docker stats` 메모리 실측
