@@ -2,5 +2,15 @@
 spring:
   application:
     name: ingest
+  datasource:
+    url: jdbc:postgresql://localhost:5432/factorypulse
+    username: fp
+    password: fp
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+    listener:
+      concurrency: 3
 server:
   port: 8082
