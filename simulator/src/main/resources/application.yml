@@ -18,3 +18,7 @@ fp:
   sim:
     equipment-count: 1000
     interval-seconds: 10
+    faults:
+      duplicate-rate: 0
+      delay-rate: 0
+      delay-seconds: 30

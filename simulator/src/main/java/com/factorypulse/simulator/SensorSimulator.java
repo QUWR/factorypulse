@@ -8,8 +8,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Component
 @ConditionalOnProperty(name = "fp.sim.enabled", havingValue = "true", matchIfMissing = true)
@@ -22,18 +26,20 @@ public class SensorSimulator {
     private final SensorEventFactory factory;
     private final SimulatorProperties props;
     private final MeterRegistry registry;
+    private final TaskScheduler scheduler;
 
     private final long[] seqs;  // 설비마다 따로 세는 번호
     private long tickCount = 0;
 
     public SensorSimulator(KafkaTemplate<String, String> kafka, EventJson json,
                            SensorEventFactory factory, SimulatorProperties props,
-                           MeterRegistry registry) {
+                           MeterRegistry registry, TaskScheduler scheduler) {
         this.kafka = kafka;
         this.json = json;
         this.factory = factory;
         this.props = props;
         this.registry = registry;
+        this.scheduler = scheduler;
         this.seqs = new long[props.equipmentCount()];
     }
 
@@ -44,7 +50,7 @@ public class SensorSimulator {
         for (int i = groupNum; i < props.equipmentCount(); i += props.intervalSeconds()) {
             seqs[i]++;
             SensorEvent event = factory.create(i, seqs[i]);
-            send(event);
+            sendWithFaults(event);
         }
     }
 
@@ -62,5 +68,26 @@ public class SensorSimulator {
         if (ex != null) {
             log.warn("이벤트 전송 실패", ex);
         }
+    }
+
+    private void sendWithFaults(SensorEvent event) {
+        if (hit(props.faults().delayRate())) {
+            Instant sendAt = Instant.now().plusSeconds(props.faults().delaySeconds());
+            scheduler.schedule(() -> send(event), sendAt);
+            registry.counter("fp.sim.fault", "type", "delay").increment();
+            return;
+        }
+
+        send(event);
+
+        if(hit(props.faults().duplicateRate())){
+            send(event);
+            registry.counter("fp.sim.fault", "type", "duplicate").increment();
+        }
+    }
+
+    // rate 확률로 true. 0이면 절대 안 뽑히고, 1이면 항상 뽑힘
+    private boolean hit(double rate) {
+        return ThreadLocalRandom.current().nextDouble() < rate;
     }
 }

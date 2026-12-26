@@ -1,6 +1,6 @@
 # 진행 상황
 
-마지막 업데이트: 2026-12-25
+마지막 업데이트: 2026-12-26
 
 ## 주차 계획
 
@@ -20,8 +20,8 @@
 | 1 | Compose 기동, Kafka CLI 실습 (키 파티셔닝, 컨슈머 그룹, LAG) | ✅ 12/9 |
 | 2 | common 이벤트 양식(`SensorEvent`, `EquipmentStatus`, `EventJson`, `InvalidEventException`) + 시뮬레이터 기본 | ✅ common 12/22, 시뮬레이터 12/23 |
 | 3 | Flyway `V1__sensor_event.sql`, ingest 컨슈머 v0 (`JdbcTemplate`로 한 건씩 INSERT) | ✅ 12/25 |
-| 4 | 끝까지 흐르는지 확인, ingest 2대로 리밸런싱 관찰 | 🔄 흐름 확인 ✅ 12/25 (28,100건 일치), 리밸런싱 ⏳ 다음 |
-| 5 | 시뮬레이터 장애 모드(중복·지연), `docker stats` 메모리 실측 | |
+| 4 | 끝까지 흐르는지 확인, ingest 2대로 리밸런싱 관찰 | ✅ 12/25 (73,800건 일치, 한 대 강제 종료 시 유실 0건, 최대 지연 48.6초) |
+| 5 | 시뮬레이터 장애 모드(중복·지연), `docker stats` 메모리 실측 | 🔄 진행 중 |
 | 6 | 밀린 일, 기록 정리 | |
 
 ## 현재 코드 상태
@@ -33,5 +33,10 @@
 
 ## 다음 작업
 
-1. 4일차: ingest를 2대로 늘려 리밸런싱 관찰 (코드 변경 없음)
-2. 5일차: 시뮬레이터 장애 모드(중복·지연), `docker stats` 메모리 실측
+브랜치 `feat/simulator-faults`에서 시뮬레이터 장애 모드를 만든다.
+
+1. A: 설정값 `fp.sim.faults` 추가 (기본은 꺼짐)
+2. B: 중복 모드
+3. C: 지연 모드
+4. D: 테스트
+5. E: 켜서 ingest 관찰, `docker stats` 메모리 실측, PR
