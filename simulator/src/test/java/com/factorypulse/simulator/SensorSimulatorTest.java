@@ -8,28 +8,33 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.TaskScheduler;
 
+import java.time.Instant;
+import java.util.HashSet;
 import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class SensorSimulatorTest {
 
     @SuppressWarnings("unchecked")
     private final KafkaTemplate<String, String> kafka = mock(KafkaTemplate.class);
-
     private final MeterRegistry registry = new SimpleMeterRegistry();
+    private final TaskScheduler scheduler = mock(TaskScheduler.class);
 
     // 설비 20대, 10초 주기 → 한 번에 2대씩
-    private final SensorSimulator simulator = new SensorSimulator(
-            kafka, new EventJson(), new SensorEventFactory(),
-            new SimulatorProperties(20, 10), registry);
+    private final SensorSimulator simulator = simulatorWith(0, 0);
+
+    private SensorSimulator simulatorWith(double duplicateRate, double delayRate) {
+        return new SensorSimulator(kafka, new EventJson(), new SensorEventFactory(),
+                new SimulatorProperties(20, 10,
+                        new SimulatorProperties.Faults(duplicateRate, delayRate, 30)),
+                registry, scheduler);
+    }
 
     @BeforeEach
     void setUp() {
@@ -57,5 +62,31 @@ class SensorSimulatorTest {
 
         verify(kafka).send(eq("sensor-events"), eq("EQ-0011"), anyString());
         assertThat(registry.counter("fp.sim.sent", "result", "fail").count()).isEqualTo(1);
+    }
+
+    @Test
+    void 중복_모드면_똑같은_이벤트를_두_번_보낸다() {
+        simulatorWith(1, 0).tick();
+
+        ArgumentCaptor<String> values = ArgumentCaptor.forClass(String.class);
+        verify(kafka, times(4))
+                .send(eq("sensor-events"), anyString(), values.capture());
+
+        // Set은 같은 값을 하나만 담아요
+        assertThat(new HashSet<>(values.getAllValues())).hasSize(2);
+    }
+
+    @Test
+    void 지연_모드면_바로_보내지_않고_예약한_뒤에_보낸다() {
+        simulatorWith(0, 1).tick();
+
+        verify(kafka, never()).send(anyString(), anyString(), anyString());
+
+        ArgumentCaptor<Runnable> tasks = ArgumentCaptor.forClass(Runnable.class);
+        verify(scheduler, times(2)).schedule(tasks.capture(), any(Instant.class));
+
+        tasks.getAllValues().forEach(Runnable::run);
+
+        verify(kafka, times(2)).send(anyString(), anyString(), anyString());
     }
 }
