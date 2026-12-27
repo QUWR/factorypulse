@@ -14,6 +14,7 @@ public class SensorEventRepository {
               (event_id, equipment_id, line_id, process, seq, event_time,
                temperature, vibration, current_amp, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (event_id, event_time) DO NOTHING
             """;
 
     private final JdbcTemplate jdbcTemplate;
@@ -22,8 +23,8 @@ public class SensorEventRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void insert(SensorEvent event) {
-        jdbcTemplate.update(INSERT, event.eventId(), event.equipmentId(), event.lineId(),
+    public int insert(SensorEvent event) {
+        return jdbcTemplate.update(INSERT, event.eventId(), event.equipmentId(), event.lineId(),
                 event.process(), event.seq(), event.eventTime().atOffset(ZoneOffset.UTC), event.temperature(), event.vibration(),
                 event.currentAmp(), event.status().name());
     }

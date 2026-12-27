@@ -14,3 +14,8 @@ spring:
       concurrency: 3
 server:
   port: 8082
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, metrics
