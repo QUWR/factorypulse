@@ -1,14 +1,14 @@
 # 진행 상황
 
-마지막 업데이트: 2026-12-26
+마지막 업데이트: 2026-12-27
 
 ## 주차 계획
 
 | 주차 | 목표 | 상태 |
 | --- | --- | --- |
 | 0주 | 개발 환경, 멀티모듈 뼈대, 문서 뼈대 | ✅ 완료 |
-| 1주 | 수집 기반: simulator → Kafka → ingest → TimescaleDB | 🔄 진행 중 |
-| 2주 | 멱등 저장(ON CONFLICT), DLT, detector, Prometheus·Grafana, Testcontainers | 예정 |
+| 1주 | 수집 기반: simulator → Kafka → ingest → TimescaleDB | ✅ 완료 (12/26) |
+| 2주 | 멱등 저장(ON CONFLICT), DLT, detector, Prometheus·Grafana, Testcontainers | 🔄 진행 중 |
 | 3주 | 장애·부하 실험, 배치 insert, 복제 3 | 예정 |
 | 4~5주 | planner(Outbox), batch(야간 검사·집계) | 예정 |
 | 6주 | kind + Strimzi로 K8s 배포 | 예정 |
@@ -22,17 +22,35 @@
 | 3 | Flyway `V1__sensor_event.sql`, ingest 컨슈머 v0 (`JdbcTemplate`로 한 건씩 INSERT) | ✅ 12/25 |
 | 4 | 끝까지 흐르는지 확인, ingest 2대로 리밸런싱 관찰 | ✅ 12/25 (73,800건 일치, 한 대 강제 종료 시 유실 0건, 최대 지연 48.6초) |
 | 5 | 시뮬레이터 장애 모드(중복·지연), `docker stats` 메모리 실측 | ✅ 12/26 (중복 1%에 평균 지연 약 3.9초, 전체 메모리 약 1.1GB) |
-| 6 | 밀린 일, 기록 정리 | |
+| 6 | 밀린 일, 기록 정리 | ✅ 12/26 |
 
 ## 현재 코드 상태
 
 - `common`: 이벤트 양식과 JSON 변환 완료, `EventJsonTest` 3개 통과 (PR #1)
-- `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송 (PR #2). 장애 모드 `fp.sim.faults`(중복·지연)는 기본 꺼짐, 실행할 때 `--args`로 켠다. 테스트 5개 통과
-- `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장, 테스트 3개 통과. 중복 처리와 DLT는 2주 차
+- `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송 (PR #2). 장애 모드 `fp.sim.faults`(중복·지연)는 기본 꺼짐, 실행할 때 `--args`로 켠다. 테스트 5개 통과 (PR #4)
+- `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장. 중복은 `ON CONFLICT DO NOTHING`으로 건너뛰고 `fp.ingest.received`, `fp.ingest.duplicate`로 센다. 테스트 4개 통과. DLT는 다음
 - `infra/compose/docker-compose.yml`: Kafka 4.4.0, TimescaleDB 2.32.2
+
+## 2주 차 진행
+
+| 할 일 | 상태 |
+| --- | --- |
+| 멱등 저장과 중복 건수 집계 | ✅ 12/27 |
+| 저장소 테스트 (Testcontainers) | |
+| 에러 처리, DLT, 재처리 API | |
+| detector, alarms | |
+| Prometheus·Grafana, 유실 검사 SQL | |
+
+중복 1%를 섞고 약 2분 측정한 결과 (각 1회)
+
+| | 개선 전 (12/26) | 개선 후 (12/27) |
+| --- | --- | --- |
+| 평균 지연 | 3.85초 | 0.17초 |
+| p99 지연 | 28.81초 | 0.43초 |
+| 최대 지연 | 35.26초 | 1.10초 |
 
 ## 다음 작업
 
-1. 6일차: 밀린 일, 기록 정리
-2. 2주 차 시작 전: 설계 문서 "정해야 할 것" 1~4번 결정 (정지 지속 시간, 온도 이상값, DLT 이름, 필드 누락 검증)
-3. 2주 차: 멱등 저장(`ON CONFLICT DO NOTHING`). 개선 전 기록은 12/26 중복 1% 실험
+1. 저장소 테스트: Testcontainers로 진짜 DB에 저장해 SQL을 검사한다
+2. DLT: 만들기 전에 설계 문서 "정해야 할 것" 3, 4번을 정한다
+3. detector: 만들기 전에 1, 2, 5번을 정한다
