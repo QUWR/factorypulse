@@ -26,9 +26,9 @@
 
 ## 현재 코드 상태
 
-- `common`: 이벤트 양식과 JSON 변환 완료, 필수 값이 빠지거나 null이면 `InvalidEventException`. `EventJsonTest` 5개 통과
+- `common`: 이벤트 양식과 JSON 변환 완료, 필수 값이 빠지거나 null이면 `InvalidEventException`. `EventJsonTest` 6개 통과
 - `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송 (PR #2). 장애 모드 `fp.sim.faults`(중복·지연)는 기본 꺼짐, 실행할 때 `--args`로 켠다. 테스트 5개 통과 (PR #4)
-- `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장. 중복은 `ON CONFLICT DO NOTHING`으로 건너뛰고 `fp.ingest.received`, `fp.ingest.duplicate`로 센다. 저장 SQL은 `SensorEventRepositoryTest`가 Testcontainers로 띄운 TimescaleDB에서 검사한다. 실패한 이벤트는 `sensor-events-dlt`로 보낸다(깨진 JSON·빠진 값은 바로, 다른 오류는 0.5초 간격으로 3번 더 시도한 뒤). 테스트 8개 통과. DLT 저장과 재처리 API는 다음
+- `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장. 중복은 `ON CONFLICT DO NOTHING`으로 건너뛰고 `fp.ingest.received`, `fp.ingest.duplicate`로 센다. 저장 SQL은 `SensorEventRepositoryTest`가 Testcontainers로 띄운 TimescaleDB에서 검사한다. 실패한 이벤트는 `sensor-events-dlt`로 보낸다(깨진 JSON·빠진 값은 바로, 다른 오류는 0.5초 간격으로 3번 더 시도한 뒤). DLT는 `SensorEventDltListener`가 읽어 `failed_event`에 저장한다(잘못된 이벤트는 `DISCARDED`, 나머지는 `NEW`). `POST /admin/dlt/replay`가 `NEW`를 `sensor-events`로 다시 보내고 `REPLAYED`로 바꾼다. 테스트 13개 통과
 - `infra/compose/docker-compose.yml`: Kafka 4.4.0, TimescaleDB 2.32.2
 
 ## 2주 차 진행
@@ -38,7 +38,7 @@
 | 멱등 저장과 중복 건수 집계 | ✅ 12/27 |
 | 저장소 테스트 (Testcontainers) | ✅ 12/28 |
 | 에러 처리, DLT 토픽 | ✅ 12/28 |
-| DLT 저장(`failed_event`), 재처리 API | |
+| DLT 저장(`failed_event`), 재처리 API | ✅ 12/28 |
 | detector, alarms | |
 | Prometheus·Grafana, 유실 검사 SQL | |
 
@@ -57,7 +57,9 @@ DB를 껐을 때 (12/28, 이벤트 1건씩, 각 1회)
 | 잠깐 (이벤트가 약 17.5초 기다림) | 재시도 없이 저장됨 |
 | 2분 이상 | 약 2분 2초 뒤 DLT로 이동. 시도마다 HikariCP 연결 대기 30초 × 4번 + 쉬는 시간 0.5초 × 3번 |
 
+DLT로 간 정상 이벤트를 재처리하면 저장되고, 이미 저장된 이벤트를 다시 보내도 행은 늘지 않고 `fp.ingest.duplicate`만 1 늘었다 (12/28, 1건).
+
 ## 다음 작업
 
-1. DLT를 읽어 `failed_event` 테이블에 저장하고, 재처리 API를 만든다
-2. detector: 만들기 전에 1, 2, 5번을 정한다
+1. detector: 만들기 전에 설계 문서 "정해야 할 것" 1, 2, 5번을 정한다
+2. Prometheus·Grafana, 유실 검사 SQL

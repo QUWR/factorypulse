@@ -34,6 +34,12 @@ public class IngestConfig {
         DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, new FixedBackOff(500, 3));
         handler.addNotRetryableExceptions(InvalidEventException.class);
 
+        // DLT를 저장하다 실패하면 포기하지 않고 5초마다 다시 한다
+        handler.setBackOffFunction((record, ex) ->
+                record.topic().endsWith("-dlt")
+                        ? new FixedBackOff(5000, FixedBackOff.UNLIMITED_ATTEMPTS)
+                        : null);   // null이면 원래 방식 (0.5초, 3번)
+
         return handler;
 
     }
