@@ -59,4 +59,17 @@ public class EventJsonTest {
                 .isInstanceOf(InvalidEventException.class)
                 .hasMessageContaining("equipmentId");
     }
+
+    @Test
+    void 숫자가_빠지거나_null이면_InvalidEventException이_난다() {
+        String missing = json.write(event).replace("\"seq\":1,", "");
+        String nullValue = json.write(event).replace("\"temperature\":71.5", "\"temperature\":null");
+
+        assertThatThrownBy(() -> json.read(missing))
+                .isInstanceOf(InvalidEventException.class)
+                .hasMessageContaining("seq");
+        assertThatThrownBy(() -> json.read(nullValue))
+                .isInstanceOf(InvalidEventException.class)
+                .hasMessageContaining("temperature");
+    }
 }
