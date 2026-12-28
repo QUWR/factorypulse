@@ -1,6 +1,6 @@
 # 진행 상황
 
-마지막 업데이트: 2026-12-27
+마지막 업데이트: 2026-12-28
 
 ## 주차 계획
 
@@ -28,7 +28,7 @@
 
 - `common`: 이벤트 양식과 JSON 변환 완료, `EventJsonTest` 3개 통과 (PR #1)
 - `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송 (PR #2). 장애 모드 `fp.sim.faults`(중복·지연)는 기본 꺼짐, 실행할 때 `--args`로 켠다. 테스트 5개 통과 (PR #4)
-- `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장. 중복은 `ON CONFLICT DO NOTHING`으로 건너뛰고 `fp.ingest.received`, `fp.ingest.duplicate`로 센다. 테스트 4개 통과. DLT는 다음
+- `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장. 중복은 `ON CONFLICT DO NOTHING`으로 건너뛰고 `fp.ingest.received`, `fp.ingest.duplicate`로 센다. 저장 SQL은 `SensorEventRepositoryTest`가 Testcontainers로 띄운 TimescaleDB에서 검사한다. 테스트 6개 통과. DLT는 다음
 - `infra/compose/docker-compose.yml`: Kafka 4.4.0, TimescaleDB 2.32.2
 
 ## 2주 차 진행
@@ -36,7 +36,7 @@
 | 할 일 | 상태 |
 | --- | --- |
 | 멱등 저장과 중복 건수 집계 | ✅ 12/27 |
-| 저장소 테스트 (Testcontainers) | |
+| 저장소 테스트 (Testcontainers) | ✅ 12/28 |
 | 에러 처리, DLT, 재처리 API | |
 | detector, alarms | |
 | Prometheus·Grafana, 유실 검사 SQL | |
@@ -51,6 +51,5 @@
 
 ## 다음 작업
 
-1. 저장소 테스트: Testcontainers로 진짜 DB에 저장해 SQL을 검사한다
-2. DLT: 만들기 전에 설계 문서 "정해야 할 것" 3, 4번을 정한다
-3. detector: 만들기 전에 1, 2, 5번을 정한다
+1. DLT: 만들기 전에 설계 문서 "정해야 할 것" 3, 4번을 정한다
+2. detector: 만들기 전에 1, 2, 5번을 정한다
