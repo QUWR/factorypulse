@@ -30,10 +30,12 @@ class SensorSimulatorTest {
     private final SensorSimulator simulator = simulatorWith(0, 0);
 
     private SensorSimulator simulatorWith(double duplicateRate, double delayRate) {
+        SimulatorProperties props = new SimulatorProperties(20, 10,
+                new SimulatorProperties.Faults(duplicateRate, delayRate, 30),
+                new SimulatorProperties.Anomalies(0, 30, 0, 6));
+
         return new SensorSimulator(kafka, new EventJson(), new SensorEventFactory(),
-                new SimulatorProperties(20, 10,
-                        new SimulatorProperties.Faults(duplicateRate, delayRate, 30)),
-                registry, scheduler);
+                props, registry, scheduler, new AnomalyGenerator(props, registry));
     }
 
     @BeforeEach
