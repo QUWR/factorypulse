@@ -13,6 +13,8 @@ public class EventJson {
         return mapper.writeValueAsString(event);
     }
 
+    public String write(Alarm alarm) {return mapper.writeValueAsString(alarm);}
+
     public SensorEvent read(String json) {
         try {
             return mapper.readValue(json, SensorEvent.class);
