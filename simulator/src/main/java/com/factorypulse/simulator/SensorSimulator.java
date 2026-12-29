@@ -27,19 +27,22 @@ public class SensorSimulator {
     private final SimulatorProperties props;
     private final MeterRegistry registry;
     private final TaskScheduler scheduler;
+    private final AnomalyGenerator anomalies;
 
     private final long[] seqs;  // 설비마다 따로 세는 번호
     private long tickCount = 0;
 
     public SensorSimulator(KafkaTemplate<String, String> kafka, EventJson json,
                            SensorEventFactory factory, SimulatorProperties props,
-                           MeterRegistry registry, TaskScheduler scheduler) {
+                           MeterRegistry registry, TaskScheduler scheduler,
+                           AnomalyGenerator anomalies) {
         this.kafka = kafka;
         this.json = json;
         this.factory = factory;
         this.props = props;
         this.registry = registry;
         this.scheduler = scheduler;
+        this.anomalies = anomalies;
         this.seqs = new long[props.equipmentCount()];
     }
 
@@ -49,7 +52,7 @@ public class SensorSimulator {
         tickCount++;
         for (int i = groupNum; i < props.equipmentCount(); i += props.intervalSeconds()) {
             seqs[i]++;
-            SensorEvent event = factory.create(i, seqs[i]);
+            SensorEvent event = factory.create(i, seqs[i], anomalies.nextStopped(i), anomalies.nextOverheated(i));
             sendWithFaults(event);
         }
     }

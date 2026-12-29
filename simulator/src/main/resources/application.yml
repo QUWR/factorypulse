@@ -22,3 +22,8 @@ fp:
       duplicate-rate: 0
       delay-rate: 0
       delay-seconds: 30
+    anomalies:
+      stop-rate: 0.0001        # 0.01% 확률로 정지 시작
+      stop-events: 30          # 30번(5분) 동안 정지
+      overheat-rate: 0.0001    # 0.01% 확률로 과열 시작
+      overheat-events: 6       # 6번(1분) 동안 과열

@@ -1,6 +1,6 @@
 # 진행 상황
 
-마지막 업데이트: 2026-12-28
+마지막 업데이트: 2026-12-29
 
 ## 주차 계획
 
@@ -27,7 +27,7 @@
 ## 현재 코드 상태
 
 - `common`: 이벤트 양식과 JSON 변환 완료, 필수 값이 빠지거나 null이면 `InvalidEventException`. `EventJsonTest` 6개 통과
-- `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송 (PR #2). 장애 모드 `fp.sim.faults`(중복·지연)는 기본 꺼짐, 실행할 때 `--args`로 켠다. 테스트 5개 통과 (PR #4)
+- `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송 (PR #2). 장애 모드 `fp.sim.faults`(중복·지연)는 기본 꺼짐, 실행할 때 `--args`로 켠다 (PR #4). 정지와 과열은 `fp.sim.anomalies`로 만든다(각각 0.01% 확률로 시작, 정지 30번·과열 6번 이어짐). 만든 수는 `fp.sim.anomaly`로 센다. 테스트 9개 통과
 - `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장. 중복은 `ON CONFLICT DO NOTHING`으로 건너뛰고 `fp.ingest.received`, `fp.ingest.duplicate`로 센다. 저장 SQL은 `SensorEventRepositoryTest`가 Testcontainers로 띄운 TimescaleDB에서 검사한다. 실패한 이벤트는 `sensor-events-dlt`로 보낸다(깨진 JSON·빠진 값은 바로, 다른 오류는 0.5초 간격으로 3번 더 시도한 뒤). DLT는 `SensorEventDltListener`가 읽어 `failed_event`에 저장한다(잘못된 이벤트는 `DISCARDED`, 나머지는 `NEW`). `POST /admin/dlt/replay`가 `NEW`를 `sensor-events`로 다시 보내고 `REPLAYED`로 바꾼다. 테스트 13개 통과
 - `infra/compose/docker-compose.yml`: Kafka 4.4.0, TimescaleDB 2.32.2
 
@@ -39,6 +39,7 @@
 | 저장소 테스트 (Testcontainers) | ✅ 12/28 |
 | 에러 처리, DLT 토픽 | ✅ 12/28 |
 | DLT 저장(`failed_event`), 재처리 API | ✅ 12/28 |
+| 시뮬레이터가 정지·과열 만들기 | ✅ 12/29 |
 | detector, alarms | |
 | Prometheus·Grafana, 유실 검사 SQL | |
 
@@ -61,5 +62,5 @@ DLT로 간 정상 이벤트를 재처리하면 저장되고, 이미 저장된 �
 
 ## 다음 작업
 
-1. detector: 만들기 전에 설계 문서 "정해야 할 것" 1, 2, 5번을 정한다
+1. detector: 늦은 이벤트는 `seq`가 아니라 `eventTime`으로 판단한다 (시뮬레이터를 다시 켜면 `seq`가 1부터 시작하므로)
 2. Prometheus·Grafana, 유실 검사 SQL
