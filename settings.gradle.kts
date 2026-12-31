@@ -1,3 +1,3 @@
 rootProject.name = "factorypulse"
 
-include("common", "simulator", "ingest")
+include("common", "simulator", "ingest", "detector")
