@@ -13,7 +13,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, metrics
+        include: health, metrics, prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}   # 숫자마다 어느 앱 것인지 이름표를 붙임
 fp:
   sim:
     equipment-count: 1000

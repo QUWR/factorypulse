@@ -30,7 +30,8 @@
 - `simulator`: 설비 1,000대 이벤트를 1초마다 100대씩 전송 (PR #2). 장애 모드 `fp.sim.faults`(중복·지연)는 기본 꺼짐, 실행할 때 `--args`로 켠다 (PR #4). 정지와 과열은 `fp.sim.anomalies`로 만든다(각각 0.01% 확률로 시작, 정지 30번·과열 6번 이어짐). 만든 수는 `fp.sim.anomaly`로 센다. 테스트 9개 통과
 - `ingest`: `sensor-events`를 읽어 `sensor_event` 하이퍼테이블에 한 건씩 저장. 중복은 `ON CONFLICT DO NOTHING`으로 건너뛰고 `fp.ingest.received`, `fp.ingest.duplicate`로 센다. 저장 SQL은 `SensorEventRepositoryTest`가 Testcontainers로 띄운 TimescaleDB에서 검사한다. 실패한 이벤트는 `sensor-events-dlt`로 보낸다(깨진 JSON·빠진 값은 바로, 다른 오류는 0.5초 간격으로 3번 더 시도한 뒤). DLT는 `SensorEventDltListener`가 읽어 `failed_event`에 저장한다(잘못된 이벤트는 `DISCARDED`, 나머지는 `NEW`). `POST /admin/dlt/replay`가 `NEW`를 `sensor-events`로 다시 보내고 `REPLAYED`로 바꾼다. 테스트 13개 통과
 - `detector` (8083): `sensor-events`를 `detector` 그룹으로 읽어 설비별 상태를 메모리에 두고 판단한다. `RUNNING`에서 `STOPPED`로 바뀌면 `EQUIPMENT_STOPPED`, 온도 이상(90도 초과 또는 최근 30개 평균에서 3 표준편차 밖)이 3번 연속이면 `TEMP_ANOMALY`를 `alarms`로 보낸다(같은 설비는 5분 동안 한 번). 늦은 이벤트는 `eventTime`으로 판단해 건수만 센다. 지표는 `fp.detector.alarm`, `fp.detector.late`. 테스트 11개 통과
-- `infra/compose/docker-compose.yml`: Kafka 4.4.0, TimescaleDB 2.32.2
+- `infra/compose/docker-compose.yml`: Kafka 4.4.0, TimescaleDB 2.32.2, kafka-exporter 1.12.0(9308), Prometheus 3.17.0(9090), Grafana 13.4.1(3000). 컨테이너끼리는 `kafka:29092`로 접속한다. 토픽 자동 생성은 껐다
+- 모니터링: 앱 3개가 `/actuator/prometheus`로 지표를 내놓고 Prometheus가 5초마다 모은다. 저장까지 걸린 시간은 `fp.ingest.e2e.latency`로 잰다. 대시보드는 `infra/grafana/provisioning/dashboards/factorypulse.json`에 있고 Grafana가 켜질 때 자동으로 불러온다 (http://localhost:3000/d/factorypulse)
 
 ## 2주 차 진행
 
@@ -42,7 +43,8 @@
 | DLT 저장(`failed_event`), 재처리 API | ✅ 12/28 |
 | 시뮬레이터가 정지·과열 만들기 | ✅ 12/29 |
 | detector, alarms | ✅ 12/31 |
-| Prometheus·Grafana, 유실 검사 SQL | |
+| Prometheus·Grafana | ✅ 12/31 |
+| 유실 검사 SQL | |
 
 중복 1%를 섞고 약 2분 측정한 결과 (각 1회)
 
@@ -68,7 +70,16 @@ DLT로 간 정상 이벤트를 재처리하면 저장되고, 이미 저장된 �
 | 정지 | 18 | 18 | 18 |
 | 과열 | 9 | 9 | 9 |
 
+대시보드 확인: ingest를 약 3분 30초 껐다 켬 (12/31, 초당 100건, 1회, 그래프에서 읽은 값)
+
+| | 평소 | ingest를 껐을 때 | 다시 켠 뒤 |
+| --- | --- | --- | --- |
+| 켜진 앱 | 3 | 2 | 3 |
+| 받는 양 | 초당 100건 | 0 | 밀린 것을 읽는 동안 최고 약 410건(1분 평균), 이후 100건 |
+| 밀린 수 (ingest) | 0~100 | 최대 약 21,000 | 약 1분 만에 0 근처 |
+| 밀린 수 (detector) | 0~75 | 0 근처 | 0 근처 |
+| p99 지연 | 약 0.35~0.44초 | 값 없음 | 30초 이상, 이후 약 0.35초 |
+
 ## 다음 작업
 
-1. Prometheus·Grafana
-2. 유실 검사 SQL: 시뮬레이터를 다시 켜면 `seq`가 1부터 시작하는 문제를 어떻게 구분할지 먼저 정한다
+1. 유실 검사 SQL: 시뮬레이터를 다시 켜면 `seq`가 1부터 시작하는 문제를 어떻게 구분할지 먼저 정한다
