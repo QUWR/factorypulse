@@ -42,6 +42,8 @@ services:
     image: prom/prometheus:v3.17.0
     container_name: prometheus
     ports: [ "9090:9090" ]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"           # Linux에서도 이 이름으로 내 컴퓨터를 찾게 함
     volumes:
       - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - promdata:/prometheus
