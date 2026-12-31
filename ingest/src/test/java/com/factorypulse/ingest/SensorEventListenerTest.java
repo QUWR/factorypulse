@@ -61,6 +61,7 @@ public class SensorEventListenerTest {
 
         assertThat(registry.counter("fp.ingest.received").count()).isEqualTo(2);
         assertThat(registry.counter("fp.ingest.duplicate").count()).isEqualTo(1);
+        assertThat(registry.get("fp.ingest.e2e.latency").timer().count()).isEqualTo(1);
     }
 
 

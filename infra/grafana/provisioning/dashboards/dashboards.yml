@@ -1,0 +1,9 @@
+# 이 폴더에 있는 대시보드 JSON을 Grafana가 켜질 때 자동으로 불러온다
+apiVersion: 1
+providers:
+  - name: factorypulse
+    type: file
+    updateIntervalSeconds: 10     # 파일이 바뀌면 10초 안에 다시 읽음
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
