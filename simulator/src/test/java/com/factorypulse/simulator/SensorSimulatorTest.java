@@ -12,6 +12,8 @@ import org.springframework.scheduling.TaskScheduler;
 
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -91,4 +93,37 @@ class SensorSimulatorTest {
 
         verify(kafka, times(2)).send(anyString(), anyString(), anyString());
     }
+
+    @Test
+    void 켜져_있는_동안은_runId가_같고_다시_켜면_달라진다() {
+        simulator.tick();             // 2대
+        simulator.tick();             // 2대 더
+        simulatorWith(0, 0).tick();   // 다시 켠 시뮬레이터, 2대
+
+        ArgumentCaptor<String> values = ArgumentCaptor.forClass(String.class);
+        verify(kafka, times(6)).send(anyString(), anyString(), values.capture());
+
+        List<UUID> runIds = values.getAllValues().stream()
+                .map(text -> new EventJson().read(text).runId())
+                .toList();
+
+        assertThat(runIds.subList(0, 4)).containsOnly(runIds.get(0));
+
+        assertThat(runIds.get(0)).isNotEqualTo(runIds.get(4));
+    }
+
+    @Test
+    void 설비마다_마지막_번호를_알려준다() {
+        for (int i = 0; i < 11; i++) {   // 설비 20대, 10초 주기
+            simulator.tick();
+        }
+
+        SensorSimulator.LastSeq result = simulator.lastSeq();
+
+        assertThat(result.lastSeqs())
+                .hasSize(20)
+                .containsEntry("EQ-0001", 2L)
+                .containsEntry("EQ-0002", 1L);
+    }
+
 }

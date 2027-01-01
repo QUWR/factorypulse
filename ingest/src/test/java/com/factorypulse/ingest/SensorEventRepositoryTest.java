@@ -40,6 +40,7 @@ class SensorEventRepositoryTest {
     private final SensorEvent event = new SensorEvent(
             UUID.fromString("11111111-1111-1111-1111-111111111111"),
             "EQ-0001", "LINE-01", "PRESS",
+            UUID.fromString("22222222-2222-2222-2222-222222222222"),
             1L,
             Instant.parse("2026-12-22T05:40:00Z"),
             71.5, 0.32, 12.4,
@@ -55,6 +56,7 @@ class SensorEventRepositoryTest {
         assertThat(row.get("equipment_id")).isEqualTo("EQ-0001");
         assertThat(row.get("line_id")).isEqualTo("LINE-01");
         assertThat(row.get("process")).isEqualTo("PRESS");
+        assertThat(row.get("run_id")).isEqualTo( UUID.fromString("22222222-2222-2222-2222-222222222222"));
         assertThat(row.get("seq")).isEqualTo(1L);
         assertThat(row.get("temperature")).isEqualTo(71.5);
         assertThat(row.get("vibration")).isEqualTo(0.32);

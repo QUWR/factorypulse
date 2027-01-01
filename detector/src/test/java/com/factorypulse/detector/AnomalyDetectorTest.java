@@ -22,7 +22,8 @@ class AnomalyDetectorTest {
     private final AnomalyDetector detector = new AnomalyDetector(registry);
 
     private SensorEvent event(String equipmentId, int seconds, double temperature, EquipmentStatus status) {
-        return new SensorEvent(UUID.randomUUID(), equipmentId, "LINE-01", "PRESS", 1L,
+        return new SensorEvent(UUID.randomUUID(), equipmentId, "LINE-01", "PRESS",
+                UUID.fromString("22222222-2222-2222-2222-222222222222"),1L,
                 Instant.parse("2026-12-30T05:00:00Z").plusSeconds(seconds),
                 temperature, 0.3, 12, status);
     }

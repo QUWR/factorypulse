@@ -53,6 +53,7 @@ class SensorEventDltTest {
     private final SensorEvent event = new SensorEvent(
             UUID.fromString("11111111-1111-1111-1111-111111111111"),
             "EQ-0001", "LINE-01", "PRESS",
+            UUID.fromString("22222222-2222-2222-2222-222222222222"),
             1L,
             Instant.parse("2026-12-22T05:40:00Z"),
             71.5, 0.32, 12.4,

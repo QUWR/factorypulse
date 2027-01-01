@@ -13,13 +13,14 @@ public class SensorEventFactory {
 
     private static final String[] PROCESSES = {"PRESS", "WELD", "PAINT", "ASSEMBLY"};
 
-    public SensorEvent create(int index, long seq, boolean stopped, boolean overheated) {
+    public SensorEvent create(UUID runId, int index, long seq, boolean stopped, boolean overheated) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         return new SensorEvent(
                 UUID.randomUUID(),
-                "EQ-%04d".formatted(index + 1),
+                equipmentId(index),
                 "LINE-%02d".formatted(index / 100 + 1),
                 PROCESSES[index % PROCESSES.length],
+                runId,
                 seq,
                 Instant.now(),
                 70 +  random.nextDouble(-2, 2) + (overheated ? 25 : 0),
@@ -27,5 +28,9 @@ public class SensorEventFactory {
                 12 + random.nextDouble(-1, 1),
                 stopped ? EquipmentStatus.STOPPED : EquipmentStatus.RUNNING);
 
+    }
+
+    static String equipmentId(int index) {
+        return "EQ-%04d".formatted(index + 1);
     }
 }

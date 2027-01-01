@@ -85,8 +85,27 @@ docker compose -f infra/compose/docker-compose.yml up -d
 ./gradlew build -x test
 
 # 3. 서비스 실행 (각각 별도 터미널 또는 IntelliJ 실행 설정)
-./gradlew :ingest:bootRun
+#    sensor-events 토픽을 simulator가 만들므로 처음에는 simulator를 먼저 켠다
 ./gradlew :simulator:bootRun
+./gradlew :ingest:bootRun
+./gradlew :detector:bootRun
+```
+
+대시보드: http://localhost:3000/d/factorypulse (admin / admin, 로컬 전용)
+
+### 유실 검사
+
+simulator와 ingest가 켜져 있고 ingest의 LAG이 0에 가까울 때 실행한다 (PowerShell).
+
+```powershell
+# 1. 시뮬레이터가 몇 번까지 만들었는지 받아 두고 10초쯤 기다린다
+#    지연 모드라면 delay-seconds(기본 30초)보다 길게 기다린다. 아직 보내지 않은 이벤트도 유실로 나오기 때문이다
+curl.exe -s -o "$env:TEMP\last-seq.json" http://localhost:8081/sim/last-seq
+
+# 2. DB에 없는 번호를 찾는다
+docker cp "$env:TEMP\last-seq.json" timescaledb:/tmp/last-seq.json
+docker cp infra/sql/loss-check.sql timescaledb:/tmp/loss-check.sql
+docker exec timescaledb psql -U fp -d factorypulse -f /tmp/loss-check.sql
 ```
 
 ## 측정 환경
