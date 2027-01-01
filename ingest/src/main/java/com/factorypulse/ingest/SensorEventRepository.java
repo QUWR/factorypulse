@@ -11,9 +11,9 @@ public class SensorEventRepository {
 
     private static final String INSERT = """
             INSERT INTO sensor_event
-              (event_id, equipment_id, line_id, process, seq, event_time,
+              (event_id, equipment_id, line_id, process, run_id, seq, event_time,
                temperature, vibration, current_amp, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (event_id, event_time) DO NOTHING
             """;
 
@@ -25,7 +25,7 @@ public class SensorEventRepository {
 
     public int insert(SensorEvent event) {
         return jdbcTemplate.update(INSERT, event.eventId(), event.equipmentId(), event.lineId(),
-                event.process(), event.seq(), event.eventTime().atOffset(ZoneOffset.UTC), event.temperature(), event.vibration(),
+                event.process(), event.runId(), event.seq(), event.eventTime().atOffset(ZoneOffset.UTC), event.temperature(), event.vibration(),
                 event.currentAmp(), event.status().name());
     }
 }

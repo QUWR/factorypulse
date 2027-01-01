@@ -13,6 +13,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Component
@@ -30,6 +31,7 @@ public class SensorSimulator {
     private final AnomalyGenerator anomalies;
 
     private final long[] seqs;  // 설비마다 따로 세는 번호
+    private final UUID runId = UUID.randomUUID();   // 켜질 때 한 번 정하는 실행 번호
     private long tickCount = 0;
 
     public SensorSimulator(KafkaTemplate<String, String> kafka, EventJson json,
@@ -52,7 +54,7 @@ public class SensorSimulator {
         tickCount++;
         for (int i = groupNum; i < props.equipmentCount(); i += props.intervalSeconds()) {
             seqs[i]++;
-            SensorEvent event = factory.create(i, seqs[i], anomalies.nextStopped(i), anomalies.nextOverheated(i));
+            SensorEvent event = factory.create(runId, i, seqs[i], anomalies.nextStopped(i), anomalies.nextOverheated(i));
             sendWithFaults(event);
         }
     }

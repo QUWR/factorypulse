@@ -15,6 +15,7 @@ public class EventJsonTest {
     private final SensorEvent event = new SensorEvent(
             UUID.fromString("11111111-1111-1111-1111-111111111111"),
             "EQ-0001", "LINE-01", "PRESS",
+            UUID.fromString("22222222-2222-2222-2222-222222222222"),
             1L,
             Instant.parse("2026-12-22T05:40:00Z"),
             71.5, 0.32, 12.4,
@@ -71,5 +72,15 @@ public class EventJsonTest {
         assertThatThrownBy(() -> json.read(nullValue))
                 .isInstanceOf(InvalidEventException.class)
                 .hasMessageContaining("temperature");
+    }
+
+    @Test
+    void runId가_없는_옛날_이벤트면_InvalidEventException이_난다() {
+        String old = json.write(event)
+                .replace("\"runId\":\"22222222-2222-2222-2222-222222222222\",", "");
+
+        assertThatThrownBy(() -> json.read(old))
+                .isInstanceOf(InvalidEventException.class)
+                .hasMessageContaining("runId");
     }
 }
