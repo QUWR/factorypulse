@@ -13,8 +13,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicLongArray;
 
 @Component
 @ConditionalOnProperty(name = "fp.sim.enabled", havingValue = "true", matchIfMissing = true)
@@ -30,7 +33,7 @@ public class SensorSimulator {
     private final TaskScheduler scheduler;
     private final AnomalyGenerator anomalies;
 
-    private final long[] seqs;  // 설비마다 따로 세는 번호
+    private final AtomicLongArray seqs;  // 설비마다 따로 세는 번호
     private final UUID runId = UUID.randomUUID();   // 켜질 때 한 번 정하는 실행 번호
     private long tickCount = 0;
 
@@ -45,7 +48,7 @@ public class SensorSimulator {
         this.registry = registry;
         this.scheduler = scheduler;
         this.anomalies = anomalies;
-        this.seqs = new long[props.equipmentCount()];
+        this.seqs = new AtomicLongArray(props.equipmentCount());
     }
 
     @Scheduled(fixedRate = 1000)
@@ -53,8 +56,8 @@ public class SensorSimulator {
         int groupNum = (int) (tickCount % props.intervalSeconds());
         tickCount++;
         for (int i = groupNum; i < props.equipmentCount(); i += props.intervalSeconds()) {
-            seqs[i]++;
-            SensorEvent event = factory.create(runId, i, seqs[i], anomalies.nextStopped(i), anomalies.nextOverheated(i));
+
+            SensorEvent event = factory.create(runId, i, seqs.incrementAndGet(i), anomalies.nextStopped(i), anomalies.nextOverheated(i));
             sendWithFaults(event);
         }
     }
@@ -94,5 +97,16 @@ public class SensorSimulator {
     // rate 확률로 true. 0이면 절대 안 뽑히고, 1이면 항상 뽑힘
     private boolean hit(double rate) {
         return ThreadLocalRandom.current().nextDouble() < rate;
+    }
+
+    public LastSeq lastSeq() {
+        Map<String, Long> lastSeqs = new LinkedHashMap<>();   // 넣은 순서대로 나옴
+        for (int i = 0; i < seqs.length(); i++) {
+            lastSeqs.put(SensorEventFactory.equipmentId(i) , seqs.get(i));
+        }
+        return new LastSeq(runId, lastSeqs);
+    }
+
+    public record LastSeq(UUID runId, Map<String, Long> lastSeqs) {
     }
 }

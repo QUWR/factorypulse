@@ -17,7 +17,7 @@ public class SensorEventFactory {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         return new SensorEvent(
                 UUID.randomUUID(),
-                "EQ-%04d".formatted(index + 1),
+                equipmentId(index),
                 "LINE-%02d".formatted(index / 100 + 1),
                 PROCESSES[index % PROCESSES.length],
                 runId,
@@ -28,5 +28,9 @@ public class SensorEventFactory {
                 12 + random.nextDouble(-1, 1),
                 stopped ? EquipmentStatus.STOPPED : EquipmentStatus.RUNNING);
 
+    }
+
+    static String equipmentId(int index) {
+        return "EQ-%04d".formatted(index + 1);
     }
 }

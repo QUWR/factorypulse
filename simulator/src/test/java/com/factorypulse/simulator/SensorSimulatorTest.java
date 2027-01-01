@@ -112,4 +112,18 @@ class SensorSimulatorTest {
         assertThat(runIds.get(0)).isNotEqualTo(runIds.get(4));
     }
 
+    @Test
+    void 설비마다_마지막_번호를_알려준다() {
+        for (int i = 0; i < 11; i++) {   // 설비 20대, 10초 주기
+            simulator.tick();
+        }
+
+        SensorSimulator.LastSeq result = simulator.lastSeq();
+
+        assertThat(result.lastSeqs())
+                .hasSize(20)
+                .containsEntry("EQ-0001", 2L)
+                .containsEntry("EQ-0002", 1L);
+    }
+
 }
