@@ -99,6 +99,7 @@ simulator와 ingest가 켜져 있고 ingest의 LAG이 0에 가까울 때 실행�
 
 ```powershell
 # 1. 시뮬레이터가 몇 번까지 만들었는지 받아 두고 10초쯤 기다린다
+#    지연 모드라면 delay-seconds(기본 30초)보다 길게 기다린다. 아직 보내지 않은 이벤트도 유실로 나오기 때문이다
 curl.exe -s -o "$env:TEMP\last-seq.json" http://localhost:8081/sim/last-seq
 
 # 2. DB에 없는 번호를 찾는다
